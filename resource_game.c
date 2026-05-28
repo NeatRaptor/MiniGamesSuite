@@ -4,44 +4,47 @@
 #include <string.h>
 #include "game.h"
 
-const char* getAdvisorSuggestion(int energy, int water, int pollution) {
-    if (pollution >= 70 && energy > 15) {
-        return "Advisor: Prioritize pollution control this turn.";
+const char* getAdvisorSuggestion(int energyMW, int waterMLD, int pollutionAQI) {
+    if (pollutionAQI >= 300 && energyMW > 1600) {
+        return "Advisor: AQI is unhealthy. Prioritize emissions control.";
     }
-    if (energy <= 25) {
-        return "Advisor: Generate energy to avoid power shortage.";
+    if (energyMW <= 1580) {
+        return "Advisor: Grid reserve is low. Increase power reliability.";
     }
-    if (water <= 25) {
-        return "Advisor: Conserve water before drought risk increases.";
+    if (waterMLD <= 1280) {
+        return "Advisor: Water supply is stressed. Start conservation action.";
     }
-    return "Advisor: Stable city. Protect your weakest metric.";
+    return "Advisor: City stable. Balance long-term sustainability investments.";
 }
 
-void applyRandomEvent(int *energy, int *water, int *pollution, int *satisfaction) {
+void applyRandomEvent(int *energyMW, int *waterMLD, int *pollutionAQI, int *satisfaction) {
     int eventRoll = rand() % 100;
-    if (eventRoll < 20) {
-        *water -= 8;
+    if (eventRoll < 18) {
+        *waterMLD -= 140;
         *satisfaction -= 1;
-        printf("\nEvent: Heatwave! Water demand increased.\n");
-    } else if (eventRoll < 40) {
-        *energy += 6;
+        printf("\nEvent: Heatwave across Bengaluru! Water demand surged (-140 MLD).\n");
+    } else if (eventRoll < 35) {
+        *energyMW += 90;
         *satisfaction += 1;
-        printf("\nEvent: Windy day! Renewable output improved.\n");
-    } else if (eventRoll < 55) {
-        *pollution += 7;
+        printf("\nEvent: Strong wind over outskirts! Renewable output increased (+90 MW).\n");
+    } else if (eventRoll < 52) {
+        *pollutionAQI += 16;
         *satisfaction -= 2;
-        printf("\nEvent: Traffic surge! Emissions increased.\n");
-    } else if (eventRoll < 65) {
-        *pollution -= 6;
+        printf("\nEvent: Traffic surge in CBD corridor! AQI worsened (+16).\n");
+    } else if (eventRoll < 68) {
+        *pollutionAQI -= 16;
         *satisfaction += 2;
-        printf("\nEvent: Community cleanup drive successful.\n");
+        printf("\nEvent: Lake belt cleanup and dust control successful (-16 AQI).\n");
     } else {
         printf("\nEvent: No major event this turn.\n");
     }
 }
 
 void startResourceGame() {
-    int energy = 50, water = 50, pollution = 30, satisfaction = 60;
+    int energyMW = 1860;
+    int waterMLD = 1660;
+    int pollutionAQI = 220;
+    int satisfaction = 62;
     int choice, turn = 0;
     int maxTurns = 12;
     char statusMessage[120] = "Choose an action each turn.";
@@ -50,18 +53,20 @@ void startResourceGame() {
 
     while (1) {
         clearScreen();
-        printf("=== Smart City Resource Manager ===\n\n");
+        printf("=== Smart City Resource Manager (Bengaluru) ===\n\n");
         printf("Turn: %d / %d\n", turn + 1, maxTurns);
-        printf("Energy: %d\nWater: %d\nPollution: %d\nCitizen Satisfaction: %d\n\n",
-               energy, water, pollution, satisfaction);
-        printf("%s\n\n", getAdvisorSuggestion(energy, water, pollution));
+        printf("Grid Reserve: %d MW\n", energyMW);
+        printf("Water Supply: %d MLD\n", waterMLD);
+        printf("Air Quality: AQI %d\n", pollutionAQI);
+        printf("Citizen Satisfaction Index: %d / 100\n\n", satisfaction);
+        printf("%s\n\n", getAdvisorSuggestion(energyMW, waterMLD, pollutionAQI));
         printf("Status: %s\n\n", statusMessage);
 
         printf("Choose an action:\n");
-        printf("1. Increase Power Supply (+12 energy, +8 pollution)\n");
-        printf("2. Water Conservation Campaign (+12 water, -2 satisfaction)\n");
-        printf("3. Pollution Control Drive (-12 pollution, -6 energy, +3 satisfaction)\n");
-        printf("4. Public Services Upgrade (-6 energy, -4 water, +7 satisfaction)\n");
+        printf("1. Buy peaking power (+160 MW, +20 AQI)\n");
+        printf("2. Aggressive water conservation (+210 MLD, -2 satisfaction)\n");
+        printf("3. Clean-air enforcement (-30 AQI, -60 MW, +3 satisfaction)\n");
+        printf("4. Upgrade bus + public services (-40 MW, -30 MLD, +8 satisfaction, -12 AQI)\n");
         printf("5. Do Nothing\n");
         printf("Enter choice: ");
         if (scanf("%d", &choice) != 1) {
@@ -72,17 +77,24 @@ void startResourceGame() {
         while (getchar() != '\n');
 
         if (choice == 1) {
-            energy += 12; pollution += 8;
-            strcpy(statusMessage, "Action applied: Increased power supply.");
+            energyMW += 160;
+            pollutionAQI += 20;
+            strcpy(statusMessage, "Action applied: Purchased short-term thermal power.");
         } else if (choice == 2) {
-            water += 12; satisfaction -= 2;
-            strcpy(statusMessage, "Action applied: Water conservation campaign started.");
+            waterMLD += 210;
+            satisfaction -= 2;
+            strcpy(statusMessage, "Action applied: City-wide water conservation campaign.");
         } else if (choice == 3) {
-            pollution -= 12; energy -= 6; satisfaction += 3;
-            strcpy(statusMessage, "Action applied: Pollution control drive launched.");
+            pollutionAQI -= 30;
+            energyMW -= 60;
+            satisfaction += 3;
+            strcpy(statusMessage, "Action applied: Industrial and transport emissions crackdown.");
         } else if (choice == 4) {
-            energy -= 6; water -= 4; satisfaction += 7;
-            strcpy(statusMessage, "Action applied: Public services upgraded.");
+            energyMW -= 40;
+            waterMLD -= 30;
+            satisfaction += 8;
+            pollutionAQI -= 12;
+            strcpy(statusMessage, "Action applied: Public mobility and services upgraded.");
         } else if (choice == 5) {
             satisfaction -= 1;
             strcpy(statusMessage, "Action applied: No major intervention this turn.");
@@ -91,33 +103,33 @@ void startResourceGame() {
             continue;
         }
 
-        energy -= 5;
-        water -= 5;
-        pollution += 3;
+        energyMW -= 45;
+        waterMLD -= 35;
+        pollutionAQI += 8;
         satisfaction -= 1;
 
-        applyRandomEvent(&energy, &water, &pollution, &satisfaction);
+        applyRandomEvent(&energyMW, &waterMLD, &pollutionAQI, &satisfaction);
 
-        if (pollution > 80) satisfaction -= 4;
-        if (pollution < 35) satisfaction += 2;
+        if (pollutionAQI > 300) satisfaction -= 4;
+        if (pollutionAQI < 170) satisfaction += 2;
 
-        if (energy > 100) energy = 100;
-        if (water > 100) water = 100;
-        if (pollution < 0) pollution = 0;
-        if (pollution > 100) pollution = 100;
+        if (energyMW > 2400) energyMW = 2400;
+        if (waterMLD > 2400) waterMLD = 2400;
+        if (pollutionAQI < 40) pollutionAQI = 40;
+        if (pollutionAQI > 350) pollutionAQI = 350;
         if (satisfaction > 100) satisfaction = 100;
         if (satisfaction < 0) satisfaction = 0;
 
         turn++;
 
-        if (energy <= 0 || water <= 0 || pollution >= 100 || satisfaction <= 0) {
+        if (energyMW <= 1500 || waterMLD <= 1200 || pollutionAQI >= 350 || satisfaction <= 15) {
             printf("\nCity collapsed due to poor management.\n");
             break;
         }
         if (turn == maxTurns) {
             printf("\nCity managed successfully for %d turns!\n", maxTurns);
             printf("Final civic index: %d\n",
-                   (energy + water + (100 - pollution) + satisfaction) / 4);
+                   ((energyMW / 12) + (waterMLD / 20) + (350 - pollutionAQI) + satisfaction) / 4);
             break;
         }
         pauseScreen();

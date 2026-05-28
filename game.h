@@ -3,8 +3,7 @@
 
 // Function declarations
 void showMenu();
-//void startMazeGame();
-//void startLogicSolverGame();
+void startMazeGame();
 void startResourceGame();
 
 // Utility functions

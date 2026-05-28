@@ -6,4 +6,5 @@ set(CMAKE_C_STANDARD 11)
 add_executable(MiniGamesSuite
         main.c
         utils.c
+        maze.c
         resource_game.c)
